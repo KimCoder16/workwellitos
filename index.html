@@ -35,6 +35,23 @@
 .gppl input{display:none}
 .vopt{align-items:center;gap:10px;margin:6px 0;display:flex}
 .vth{height:84px;max-width:160px;object-fit:cover;border-radius:8px;border:1px solid #d9d0f5;cursor:zoom-in;flex:none}
+#cstage{position:relative;line-height:0}
+#nomi{position:absolute;inset:4px;display:none;align-items:center;justify-content:center;line-height:1.25;font-family:Georgia,'Times New Roman',serif;pointer-events:none}
+#nomi .nm{width:min(88%,760px);max-height:96%;display:flex;flex-direction:column;align-items:center;gap:.35em;padding:1.1em 1.6em 1.3em;border-radius:16px;color:#fff6d6;text-align:center;
+ background:radial-gradient(ellipse at 50% 0,rgba(255,214,102,.22),transparent 60%),rgba(14,8,2,.66);border:2px solid #e8b93a;box-shadow:0 0 0 4px rgba(232,185,58,.18),0 10px 40px #000a,inset 0 0 40px rgba(232,185,58,.12);backdrop-filter:blur(3px);animation:nmIn .5s ease-out;font-size:clamp(13px,2.3vw,24px)}
+#nomi .nmS{color:#f2c230;letter-spacing:.5em;font-size:1.1em;text-shadow:0 0 12px #f2c230aa;animation:tw 1.6s infinite}
+#nomi .nmK{letter-spacing:.35em;text-transform:uppercase;font-size:.8em;color:#e8c872}
+#nomi .nmT,#nomi .nmBig{font-weight:700;text-transform:uppercase;letter-spacing:.1em;background:linear-gradient(#fffbe0,#f2c230 55%,#b8861a);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 2px 0 #000a)}
+#nomi .nmT{font-size:1.35em}#nomi .nmBig{font-size:2em;line-height:1.1;padding:.2em 0}
+#nomi .rib{background:linear-gradient(#f6d364,#c8921f);color:#2b1b00;font-weight:700;letter-spacing:.14em;text-transform:uppercase;font-size:.7em;padding:.25em 1.6em;clip-path:polygon(0 0,100% 0,96% 50%,100% 100%,0 100%,4% 50%);margin:.2em 0 .5em}
+#nomi ol{list-style:none;counter-reset:n;margin:0;padding:0;width:100%;overflow:auto;display:flex;flex-direction:column;gap:.45em;text-align:left}
+#nomi li{counter-increment:n;display:flex;align-items:center;gap:.7em;background:linear-gradient(90deg,rgba(232,185,58,.2),rgba(232,185,58,.04));border-left:3px solid #e8b93a;border-radius:8px;padding:.35em .8em;opacity:0;animation:nmItem .6s ease-out forwards;font-size:.95em}
+#nomi li::before{content:counter(n);flex:none;width:1.6em;height:1.6em;border-radius:50%;background:linear-gradient(#f6d364,#b8861a);color:#2b1b00;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:.85em}
+#nomi li img{height:2.2em;border-radius:5px;border:1px solid #e8b93a}
+#nomi ol.sm li{font-size:.78em;padding:.22em .6em}#nomi ol.xs li{font-size:.62em;padding:.15em .5em}#nomi ol.sm,#nomi ol.xs{gap:.3em}
+@keyframes nmIn{from{opacity:0;transform:scale(.94) translateY(10px)}to{opacity:1;transform:none}}
+@keyframes nmItem{from{opacity:0;transform:translateX(-18px)}to{opacity:1;transform:none}}
+@keyframes tw{50%{opacity:.45}}
 .thumb{cursor:zoom-in}
 #lightbox{position:fixed;inset:0;background:#000d;z-index:60;display:none;align-items:center;justify-content:center;cursor:zoom-out}
 #lightbox img{max-width:94vw;max-height:92vh;border-radius:10px;background:#fff}
@@ -124,7 +141,7 @@ table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:4px 6px;b
 </div>
 <div id="callbox"><header><b id="callT">Llamada</b><button id="callHere" style="display:none">Unirme a esta sala</button><button id="callSize">⤢</button><button id="callPop">↗</button><button id="callX">✕ Salir</button></header><iframe id="callF" allow="camera; microphone; display-capture; fullscreen; autoplay"></iframe></div>
 <div id="modal"><div class="box"><button class="x" id="mx">✕</button><div id="mbody"></div></div></div>
-<div id="cer"><canvas id="cercv" width="320" height="180"></canvas><div class="t" id="cert"></div><div class="t" id="cert2" style="font-size:16px"></div><div class="row"><button class="btn gold" id="cerNext">Siguiente ▶</button><button class="btn red" id="cerClose">Cerrar</button><button class="btn alt" id="cerMute" title="Sonido">🔊</button></div></div>
+<div id="cer"><div id="cstage"><canvas id="cercv" width="320" height="180"></canvas><div id="nomi"></div></div><div class="t" id="cert"></div><div class="t" id="cert2" style="font-size:16px"></div><div class="row"><button class="btn gold" id="cerNext">Siguiente ▶</button><button class="btn red" id="cerClose">Cerrar</button><button class="btn alt" id="cerMute" title="Sonido">🔊</button></div></div>
 <div id="toast"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -138,7 +155,7 @@ const CFG={
 };
 
 /* ============ UTILS ============ */
-const VERSION='v11';
+const VERSION='v12';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -1148,7 +1165,7 @@ function fanfare(){if(sndMuted)return;const a=ac();if(!a)return;stopSnd();const 
   for(let i=0;i<32;i++)noiseHit(a,t0+.95+i*.045+Math.random()*.03,.35,2500+Math.random()*2500,.05,null,'highpass');
   [1568,1760,2093].forEach((f,i)=>tone(a,f,t0+1.0+i*.12,.35,'sine',.05))}
 let sndKey='',sndRev=false;
-function cerSound(c,cat,el,reveal){const k=c.idx+'|'+c.step+'|'+c.ts;if(k!==sndKey){sndKey=k;sndRev=false;stopSnd();if(cat&&c.step===2&&el<1.5)drumRoll(3.2-el)}
+function cerSound(c,cat,el,reveal){const k=c.idx+'|'+c.step+'|'+c.ts;if(k!==sndKey){sndKey=k;sndRev=false;stopSnd();if(cat&&c.step===2&&el<1.5)drumRoll(3.2-el);if(cat&&c.step===1&&el<1.5&&!sndMuted){const a=ac();if(a)cat.opts.forEach((o,i)=>{const d=.5+i*.7-el;if(d>0){tone(a,988,a.currentTime+d,.35,'sine',.09);tone(a,1480,a.currentTime+d,.25,'sine',.05)}})}}
   if(reveal&&!sndRev){sndRev=true;if(el<6)fanfare()}}
 
 function syncCer(){
@@ -1213,6 +1230,11 @@ function loopCer(){
   else if(!reveal){t1=el<1?'3…':el<2?'2…':'1…';t2='🥁 redoble de tambores 🥁'}
   else if(pv){t1='🏆 (Ganador) 🏆';t2=cat.name+' · preview'}
   else{const w=winners(cat);t1=w.length?(w.length>1?'¡EMPATE! ':'')+'🏆 '+w.map(q=>q.op.name).join(' & ')+' 🏆':'Nadie votó 😅';t2=cat.name}
+  {const nk=(cat&&c.idx>=0&&c.step<2)?c.idx+'|'+c.step+'|'+c.ts+(pv?'p':'r'):'',nm=$('#nomi');
+    if(nm._k!==nk){nm._k=nk;if(!nk){nm.style.display='none';nm.innerHTML=''}else{nm.style.display='flex';const st='<div class="nmS">★ ★ ★</div>';
+      nm.innerHTML=c.step===0?`<div class="nm">${st}<div class="nmK">Categoría ${c.idx+1} de ${cs.length}</div><div class="nmBig">${esc(cat.name)}</div></div>`
+       :`<div class="nm">${st}<div class="nmT">Los nominados son…</div><div class="rib">${esc(cat.name)}</div><ol class="${(()=>{const n=cat.opts.length,ch=cat.opts.reduce((a,o)=>a+o.name.length,0);return(n>6||ch>420)?'xs':(n>4||ch>200)?'sm':''})()}">${cat.opts.map((o,i)=>`<li style="animation-delay:${.5+i*.7}s">${o.img?`<img src="${esc(o.img)}" alt="">`:''}<span>${esc(o.name)}</span></li>`).join('')}</ol></div>`}}
+    if(nk){t1='';t2=''}}
   $('#cert').textContent=t1;$('#cert2').textContent=t2;
   $('#cerNext').textContent=c.idx>=cs.length?'Terminar':'Siguiente ▶';{const adm=!!pv||isAdm();$('#cerNext').style.display=adm?'':'none';$('#cerClose').style.display=adm?'':'none';$('#cerClose').textContent=pv?'Salir del preview':'Cerrar'}
   cerRAF=requestAnimationFrame(loopCer);
