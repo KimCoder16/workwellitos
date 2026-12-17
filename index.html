@@ -33,6 +33,12 @@
 .gppl label{background:#f1edfb;border-radius:20px;padding:4px 10px;font-size:13px;cursor:pointer;user-select:none}
 .gppl label.on{background:#6b4fd8;color:#fff}
 .gppl input{display:none}
+.vopt{align-items:center;gap:10px;margin:6px 0;display:flex}
+.vth{height:84px;max-width:160px;object-fit:cover;border-radius:8px;border:1px solid #d9d0f5;cursor:zoom-in;flex:none}
+.thumb{cursor:zoom-in}
+#lightbox{position:fixed;inset:0;background:#000d;z-index:60;display:none;align-items:center;justify-content:center;cursor:zoom-out}
+#lightbox img{max-width:94vw;max-height:92vh;border-radius:10px;background:#fff}
+#lightbox span{position:absolute;right:18px;top:12px;color:#fff;font-size:26px}
 .thumb{width:22px;height:22px;object-fit:cover;border-radius:5px;vertical-align:middle;margin-right:4px;border:1px solid #d9d0f5}
 
 :root{--bg:#f4efe6;--ink:#2b2438;--pri:#6b4fd8;--pri2:#8e74f0;--card:#fff;--line:#e3dccd;--gold:#f2b632}
@@ -132,7 +138,7 @@ const CFG={
 };
 
 /* ============ UTILS ============ */
-const VERSION='v9';
+const VERSION='v10';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,9);
@@ -1065,7 +1071,7 @@ function openAwards(){
     if(ph==='categories'){
       h+=`<div class="muted">Etapa 1: cualquiera propone categorías y opciones. Cuando todos estén felices, pasen a la etapa 2.</div>`;
       cs.forEach(c=>{h+=`<div class="catbox"><div class="row" style="flex-wrap:wrap"><b>${esc(c.name)}</b><button class="btn alt" style="padding:2px 8px" data-rencat="${c.id}" title="Editar nombre">✎ Editar</button><select data-mode="${c.id}"><option value="single" ${c.mode==='single'?'selected':''}>1 voto por persona</option><option value="score" ${c.mode==='score'?'selected':''}>Nota 0–10</option></select><span class="muted">por ${esc(c.by)}</span><button class="btn red" style="margin-left:auto;padding:3px 8px" data-delcat="${c.id}">🗑</button></div>
-        <div>${c.opts.map(o=>`<span class="chip">${o.img?`<img class="thumb" src="${esc(o.img)}" alt="">`:''}${esc(o.name)}<button data-imgopt="${c.id}|${o.id}" title="${o.img?'Cambiar foto':'Añadir foto'}">📷</button>${o.img?`<button data-noimg="${c.id}|${o.id}" title="Quitar foto">🗑</button>`:''}<button data-renopt="${c.id}|${o.id}" style="color:#6b4fd8" title="Editar">✎</button><button data-delopt="${c.id}|${o.id}">✕</button></span>`).join('')||'<span class="muted">sin opciones aún</span>'}</div>
+        <div>${c.opts.map(o=>`<span class="chip">${o.img?`<img class="thumb" data-zoom="${esc(o.img)}" src="${esc(o.img)}" alt="" title="Clic para ampliar">`:''}${esc(o.name)}<button data-imgopt="${c.id}|${o.id}" title="${o.img?'Cambiar foto':'Añadir foto'}">📷</button>${o.img?`<button data-noimg="${c.id}|${o.id}" title="Quitar foto">🗑</button>`:''}<button data-renopt="${c.id}|${o.id}" style="color:#6b4fd8" title="Editar">✎</button><button data-delopt="${c.id}|${o.id}">✕</button></span>`).join('')||'<span class="muted">sin opciones aún</span>'}</div>
         <div class="row" style="margin-top:6px"><input placeholder="Nueva opción (persona, cosa...)" data-newopt="${c.id}" style="flex:1"><button class="btn alt" data-addopt="${c.id}">Añadir</button></div></div>`});
       h+=`<div class="catbox"><b>Nueva categoría</b><div class="row" style="margin-top:6px;flex-wrap:wrap"><input id="cn" placeholder="Ej: Más chismoso/a" style="flex:1;min-width:180px"><select id="cm"><option value="single">1 voto por persona</option><option value="score">Nota 0–10</option></select><button class="btn" id="cadd">Crear</button></div></div>`;
     }
@@ -1074,8 +1080,8 @@ function openAwards(){
       h+=`<div class="muted">Etapa 2: vota. Puedes cambiar tu voto hasta que empiece la ceremonia. Han votado ${voters} persona(s).</div>`;
       cs.forEach(c=>{h+=`<div class="catbox"><b>${esc(c.name)}</b> <span class="muted">${c.mode==='single'?'elige uno':'califica 0–10'}</span>`;
         c.opts.forEach(o=>{
-          if(c.mode==='single'){const sel=(d[c.id]!==undefined?d[c.id]:my[c.id])===o.id;h+=`<div><label><input type="radio" name="r${c.id}" data-v1="${c.id}|${o.id}" ${sel?'checked':''}> ${esc(o.name)}</label></div>`}
-          else{const cur=((d[c.id]||my[c.id]||{})[o.id]);h+=`<div class="row"><span style="width:200px">${esc(o.name)}</span><input type="range" min="0" max="10" step="1" value="${cur??0}" data-v2="${c.id}|${o.id}" style="flex:1"><b data-lbl="${c.id}|${o.id}" style="width:28px">${cur??'–'}</b></div>`}});
+          if(c.mode==='single'){const sel=(d[c.id]!==undefined?d[c.id]:my[c.id])===o.id;h+=`<div class="vopt"><label style="flex:1"><input type="radio" name="r${c.id}" data-v1="${c.id}|${o.id}" ${sel?'checked':''}> ${esc(o.name)}</label>${vthumb(o)}</div>`}
+          else{const cur=((d[c.id]||my[c.id]||{})[o.id]);h+=`<div class="row vopt">${vthumb(o)}<span style="width:200px">${esc(o.name)}</span><input type="range" min="0" max="10" step="1" value="${cur??0}" data-v2="${c.id}|${o.id}" style="flex:1"><b data-lbl="${c.id}|${o.id}" style="width:28px">${cur??'–'}</b></div>`}});
         h+=`</div>`});
       h+=`<button class="btn gold" id="vsave">💾 Guardar mis votos</button>`;
     }
@@ -1089,8 +1095,12 @@ function openAwards(){
   });
 }
 /* ---- Fotos de nominados (Supabase Storage, bucket ww-img) ---- */
+const vthumb=o=>o.img?`<img class="vth" data-zoom="${esc(o.img)}" src="${esc(o.img)}" alt="" title="Clic para ampliar">`:'';
+const lb=document.createElement('div');lb.id='lightbox';lb.innerHTML='<img alt=""><span>✕</span>';document.body.appendChild(lb);
+document.addEventListener('click',e=>{const z=e.target.closest('[data-zoom]');if(z){e.preventDefault();e.stopPropagation();lb.querySelector('img').src=z.dataset.zoom;lb.style.display='flex';return}if(e.target.closest('#lightbox'))lb.style.display='none'},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&lb.style.display==='flex'){lb.style.display='none';e.stopImmediatePropagation()}},true);
 function resizeImg(file,max=360){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok({blob:b,data:c.toDataURL('image/jpeg',.8)}):no(),'image/jpeg',.82)};im.onerror=no;im.src=u})}
-function pickImage(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{toast('Subiendo foto…');const r=await resizeImg(f);
+function pickImage(cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{toast('Subiendo foto…');const r=await resizeImg(f,1200);
   if(sb){const path='n/'+uid()+'.jpg';const up=await sb.storage.from('ww-img').upload(path,r.blob,{contentType:'image/jpeg',upsert:false});if(up.error){console.warn(up.error);toast('No se pudo subir (¿corriste el SQL 5?)');return}cb(sb.storage.from('ww-img').getPublicUrl(path).data.publicUrl)}
   else cb(r.data)}catch(e){console.warn(e);toast('No se pudo leer la imagen')}};i.click()}
 const imgCache={};function getImg(u){if(!u)return null;if(imgCache[u])return imgCache[u];const im=new Image();im.crossOrigin='anonymous';im.src=u;return imgCache[u]=im}
